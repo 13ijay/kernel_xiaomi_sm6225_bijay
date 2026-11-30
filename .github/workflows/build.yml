@@ -23,8 +23,7 @@ jobs:
             bc bison flex \
             libssl-dev libelf-dev \
             libncurses-dev \
-            python3 \
-            git wget zip \
+            python3 git wget zip \
             gcc-aarch64-linux-gnu \
             gcc-arm-linux-gnueabi \
             cpio
@@ -34,7 +33,7 @@ jobs:
           chmod +x build.sh
           bash build.sh
 
-      - name: Upload kernel ZIP and logs
+      - name: Upload kernel and configuration
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -42,6 +41,5 @@ jobs:
           path: |
             Linux-*.zip
             log.txt
-            out/.config
+            kernel.config
           if-no-files-found: warn
-          

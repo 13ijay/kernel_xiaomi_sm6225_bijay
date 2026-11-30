@@ -52,6 +52,7 @@ fi
 
 mkdir -p out
 make O=out ARCH=arm64 SUBARCH=arm64 $DEFCONFIG
+
 # Disable kernel module signature verification
 scripts/config --file out/.config \
     -d MODULE_SIG \
@@ -62,6 +63,9 @@ make O=out ARCH=arm64 olddefconfig
 
 # Verify configuration
 grep -E 'CONFIG_MODULE_SIG' out/.config
+
+# Export configuration
+cp out/.config ./kernel.config
 
 echo -e "\nStarting compilation...\n"
 make -j$(nproc --all) O=out CC=clang CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi- LD=ld.lld LLVM=1 LLVM_IAS=1 ARCH=arm64 SUBARCH=arm64 Image.gz-dtb dtbo.img 2> >(tee log.txt >&2) || exit $?

@@ -1,1 +1,47 @@
 
+name: Build Redmi Note 11 Kernel
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt update
+          sudo apt install -y \
+            build-essential \
+            bc bison flex \
+            libssl-dev libelf-dev \
+            libncurses-dev \
+            python3 \
+            git wget zip \
+            gcc-aarch64-linux-gnu \
+            gcc-arm-linux-gnueabi \
+            cpio
+
+      - name: Build kernel
+        run: |
+          chmod +x build.sh
+          bash build.sh
+
+      - name: Upload kernel ZIP and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: spes-kernel-build
+          path: |
+            Linux-*.zip
+            log.txt
+            out/.config
+          if-no-files-found: warn
+          
